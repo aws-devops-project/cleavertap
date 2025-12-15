@@ -1,0 +1,134 @@
+# =============================================================================
+# TERRAFORM VARIABLES - EXAMPLE CONFIGURATION
+# =============================================================================
+# Copy this file to terraform.tfvars and customize for your environment
+# NEVER commit terraform.tfvars to version control as it may contain secrets
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# GENERAL CONFIGURATION
+# -----------------------------------------------------------------------------
+
+project_name = "clevertap"
+environment  = "prod"
+owner        = "platform-team"
+cost_center  = "engineering"
+
+# -----------------------------------------------------------------------------
+# REGION CONFIGURATION
+# -----------------------------------------------------------------------------
+
+primary_region = "ap-south-1"  # Mumbai
+dr_region      = "ap-south-2"  # Hyderabad
+
+# -----------------------------------------------------------------------------
+# NETWORKING - PRIMARY REGION
+# -----------------------------------------------------------------------------
+
+primary_vpc_cidr = "10.0.0.0/16"
+
+# 2 Public subnets for ALB and NAT Gateway
+primary_public_subnet_cidrs = [
+  "10.0.1.0/24",   # AZ-1
+  "10.0.2.0/24"    # AZ-2
+]
+
+# 4 Private subnets for EKS, RDS, ElastiCache, Lambda
+primary_private_subnet_cidrs = [
+  "10.0.10.0/24",  # AZ-1 - EKS/Application
+  "10.0.11.0/24",  # AZ-2 - EKS/Application
+  "10.0.12.0/24",  # AZ-3 - Database
+  "10.0.13.0/24"   # AZ-4 - Database
+]
+
+# -----------------------------------------------------------------------------
+# NETWORKING - DR REGION
+# -----------------------------------------------------------------------------
+
+dr_vpc_cidr = "10.1.0.0/16"
+
+dr_public_subnet_cidrs = [
+  "10.1.1.0/24",
+  "10.1.2.0/24"
+]
+
+dr_private_subnet_cidrs = [
+  "10.1.10.0/24",
+  "10.1.11.0/24",
+  "10.1.12.0/24",
+  "10.1.13.0/24"
+]
+
+# -----------------------------------------------------------------------------
+# EKS CONFIGURATION - PRIMARY REGION
+# -----------------------------------------------------------------------------
+
+eks_cluster_version     = "1.28"
+eks_node_instance_types = ["m5.large", "m5.xlarge"]
+eks_node_desired_size   = 3
+eks_node_min_size       = 2
+eks_node_max_size       = 10
+eks_node_disk_size      = 100
+
+# -----------------------------------------------------------------------------
+# EKS CONFIGURATION - DR REGION (Warm Standby - Reduced capacity)
+# -----------------------------------------------------------------------------
+
+eks_dr_node_desired_size = 1
+eks_dr_node_min_size     = 1
+
+# -----------------------------------------------------------------------------
+# RDS CONFIGURATION
+# -----------------------------------------------------------------------------
+
+rds_engine                  = "postgres"
+rds_engine_version          = "15.4"
+rds_instance_class          = "db.r6g.large"
+rds_dr_instance_class       = "db.r6g.large"
+rds_allocated_storage       = 100
+rds_max_allocated_storage   = 500
+rds_database_name           = "clevertap"
+rds_backup_retention_period = 30
+rds_backup_window           = "03:00-04:00"
+rds_maintenance_window      = "sun:04:00-sun:05:00"
+
+# -----------------------------------------------------------------------------
+# ELASTICACHE CONFIGURATION
+# -----------------------------------------------------------------------------
+
+elasticache_node_type              = "cache.r6g.large"
+elasticache_num_cache_clusters     = 3
+elasticache_dr_node_type           = "cache.r6g.large"
+elasticache_dr_num_cache_clusters  = 2
+elasticache_parameter_group_family = "redis7"
+elasticache_engine_version         = "7.0"
+
+# -----------------------------------------------------------------------------
+# DOMAIN & SSL CONFIGURATION
+# -----------------------------------------------------------------------------
+
+# IMPORTANT: Replace with your actual domain name
+domain_name = "example.com"
+
+# -----------------------------------------------------------------------------
+# HEALTH CHECK CONFIGURATION
+# -----------------------------------------------------------------------------
+
+health_check_path     = "/health"
+health_check_interval = 30
+
+# -----------------------------------------------------------------------------
+# LOGGING CONFIGURATION
+# -----------------------------------------------------------------------------
+
+log_retention_days = 90
+
+# -----------------------------------------------------------------------------
+# ADDITIONAL TAGS
+# -----------------------------------------------------------------------------
+
+additional_tags = {
+  Compliance  = "SOC2"
+  DataClass   = "Confidential"
+  BackupPolicy = "Daily"
+}
